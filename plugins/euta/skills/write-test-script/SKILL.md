@@ -23,6 +23,8 @@ Tools below are on the `euta` MCP server (`mcp__plugin_euta_euta__*`). DSL refer
 3. **Explore one step at a time**:
    - `session_step { sessionId, step: { goto: "/" } }`, then `session_snapshot { sessionId }` to read roles, names, and labels.
    - Build targets from the snapshot, preferring user-facing attributes: `{ role, name }` > `{ label }` > `{ text }` > `{ placeholder }` > `{ testId }` > CSS. Add `nth` only when several elements match.
+   - Narrow a user-facing target instead of writing CSS: `within` (inside a dialog / header / group), `hasText` / `has` (the row with this text or this button), state filters with `role` (`checked`, `selected`, `pressed`, `expanded`). Check a state with `expect: { state: { target, selected: true } }`. Checks (`expect` / `wait`) written with CSS turn a page change into "could not check" — `validate_script` lists them as `warnings`.
+   - Screens that may or may not appear (terms, popups, an account picker) are one `branch` step with a case per screen, not `optional` + a short timeout. Mark top-level preparation groups (login, navigation) `role: setup` and the expected-result groups `role: check`.
    - Send exactly one DSL step per `session_step` call (`click`, `fill`, `select`, `press`, `expectDownload`, ...). Give important steps a short `name`.
    - After each meaningful action add an `expect` step that proves the outcome (`url`, `visible`, `text`, `count`). A script without assertions only proves that clicks did not crash.
    - If a step fails, take a fresh `session_snapshot` (or `session_screenshot`) and retry with a better target or a `wait: { for: ... }`; failed steps are not exported. Avoid fixed `wait: { ms }` unless nothing else works.
