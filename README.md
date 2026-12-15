@@ -40,7 +40,7 @@ claude plugin install euta@euta-tools \
 
 Claude Code 안에서는 `/plugin marketplace add …` · `/plugin install euta@euta-tools` 로도 된다. 옵션은 언제든 `/plugin configure euta@euta-tools` 로 설정·변경한다. 로컬 폴더 marketplace 의 플러그인은 복사되지 않고 **제자리에서 로드**되므로, 이 레포를 고치면 다음 세션 또는 `/reload-plugins` 에 반영된다.
 
-이미 `claude mcp add euta …` 로 엔진을 수동 등록했다면 도구가 두 벌 보이니 `claude mcp remove euta` 로 지운다.
+이미 `claude mcp add euta …` 로 엔진을 수동 등록했다면 도구가 두 벌 보이니 `claude mcp remove euta` 로 지운다. euta 앱 설정 "외부 AI 연결 (MCP)" 로 `euta` 를 등록한 경우도 도구가 두 벌 보인다 — 플러그인 쪽은 앱 없이 엔진만 쓰는 서버이고, 앱 연결은 앱의 프로젝트 · 환경 · 비밀값을 쓴다(앱이 켜져 있을 때만). 하나만 쓰려면 플러그인을 끄거나 앱에서 [연결 해제] 한다.
 
 ## 설정
 
