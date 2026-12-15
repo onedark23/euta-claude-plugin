@@ -8,7 +8,7 @@ euta(End-User Test Automation)용 **Claude Code 플러그인**과 로컬 **marke
 |---|---|
 | MCP 서버 `euta` | euta-engine 의 stdio MCP 서버(도구 13개)를 띄운다. 스크립트 검증·실행·결과 조회, 브라우저 탐색 세션 → YAML 내보내기 |
 | skill `write-test-script` | 실제 사용자처럼 앱을 한 스텝씩 조작(`session_open` → `session_step`/`session_snapshot`)해 YAML 테스트 스크립트를 만들고 `validate_script` 로 검증 |
-| skill `cloud-test-script` | euta cloud 원격 MCP(`euta-cloud`, 아래 "euta cloud 연결")로 클라우드 프로젝트의 스크립트를 읽기 → 고치기 → 검증 → 저장 → 실행. `read_script` 다음에 `save_script`(기준 버전), 프로젝트 테스트 규칙 따르기, 충돌·권한 오류 처리 |
+| skill `cloud-test-script` | euta cloud 원격 MCP(`euta-cloud`, 아래 "euta cloud 연결")로 클라우드 프로젝트의 스크립트를 읽기 → 고치기 → 검증 → 저장 → 실행. `read_script` 다음에 `save_script`(기준 버전), 프로젝트 테스트 규칙 따르기, 충돌·권한 오류 처리, 실행 판정 읽기, 예약 · 환경 이름/변수 변경 |
 | skill `analyze-test-run` | `run_script` → `get_run` → `get_screenshot`/`get_artifact` 로 실패·콘솔/네트워크 오류·느린 지표·시각 차이·다운로드 검사를 정리하고 다음 할 일을 제안 |
 | hooks | 데스크톱 앱(euta-app) 안에서 실행될 때만 Claude Code 이벤트를 앱으로 전달. 앱 밖에서는 아무것도 하지 않는다 |
 
@@ -71,9 +71,10 @@ euta cloud 서버의 공유 프로젝트를 Claude 에서 다루려면 원격 MC
    토큰은 셸 기록에 남지 않게 환경변수로 넘겨도 된다(`--header "Authorization: Bearer $EUTA_CLOUD_TOKEN"`).
 3. 확인: `claude mcp list` → `euta-cloud: https://<euta cloud>/mcp (HTTP) - ✔ Connected`.
    - 토큰이 틀리거나 만료·폐기됐으면 `✘ Failed to connect — Server rejected the configured Authorization header (HTTP 401)…` 가 보인다. 웹에서 새 토큰을 발급해 `claude mcp remove euta-cloud -s user` 후 다시 추가한다.
-4. 도구는 `mcp__euta-cloud__*` 로 보인다: `list_projects` · `get_project` · `list_scripts` · `read_script` · `get_schema` · `validate_script` · `save_script` · `run_script` · `get_run` · `list_runs` · `get_screenshot` · `get_artifact` · `cancel_run` · `list_schedules`. 탐색 세션(`session_*`)·예약 변경·환경/테스트 계정/구성원 변경은 없다(웹·앱에서).
+4. 도구는 `mcp__euta-cloud__*` 로 보인다: `list_projects` · `get_project` · `list_scripts` · `read_script` · `get_schema` · `validate_script` · `save_script` · `run_script` · `get_run`(판정 포함) · `list_runs`(실행마다 판정) · `get_screenshot` · `get_artifact` · `cancel_run` · `list_schedules` · `create_schedule` · `update_schedule` · `delete_schedule` · `update_environment`(이름 · 변수만). 탐색 세션(`session_*`) · 환경 주소 · 허용 도메인 · 테스트 계정 · 구성원 변경은 없다(웹·앱에서). 환경 주소 · 허용 도메인은 테스트 계정 보호 규칙의 기준값이라 MCP 로 바꾸지 않는다.
 
-- 권한은 토큰 권한과 프로젝트 역할 중 좁은 쪽이다 — 읽기 토큰이나 보기 역할이면 쓰기 도구가 "권한 없음" 을 돌려준다. 저장·실행은 작업 로그에 "AI — <내 이름> (<토큰 이름>)" 으로 남는다.
+- 권한은 토큰 권한과 프로젝트 역할 중 좁은 쪽이다 — 읽기 토큰이나 보기 역할이면 쓰기 도구가 "권한 없음" 을 돌려준다. 저장 · 실행 · 예약 · 환경 변경은 작업 로그에 "AI — <내 이름> (<토큰 이름>)" 으로 남는다.
+- 판정(통과 · 실패 · 막힘 · 확인 못 함)은 실패한 클라우드 실행에서 러너가 계산하고 서버에 남는다 — 결과 파일이 만료돼도 `get_run` · `list_runs` 에 보인다.
 - 호출 상한은 토큰당 분당 120회(HTTP 요청 단위). 넘으면 HTTP 429.
 - 테스트 계정 값은 어떤 도구 결과에도 나오지 않는다(이름만). 스크립트에는 `${secrets.NAME}` 을 `fill`/`type` 값에만 쓴다.
 
